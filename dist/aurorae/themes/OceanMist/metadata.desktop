@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=OceanMist
+Name[zh_CN]=海洋薄雾
+Comment=CurvedVolatile 染色版：半透明标题栏 + 淡淡的主题色
+Comment[en]=Tinted variant of CurvedVolatile: translucent titlebar with a soft accent tint
+X-KDE-PluginInfo-Name=OceanMist
+X-KDE-PluginInfo-Author=Linlinxza (original CurvedVolatile) / lanweike (tint)
+X-KDE-PluginInfo-Email=
+X-KDE-PluginInfo-Website=
+X-KDE-PluginInfo-Version=1.7.0
+X-KDE-PluginInfo-License=GPL v3
+X-KDE-PluginInfo-Category=
+X-KDE-PluginInfo-Depends=
+X-KDE-PluginInfo-EnabledByDefault=false

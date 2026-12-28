@@ -1,0 +1,23 @@
+{
+    "KPackageStructure": "Plasma/Theme",
+    "X-Plasma-API": "5.0",
+    "KPlugin": {
+        "Id": "OceanMist",
+        "Name": "OceanMist",
+        "Name[zh_CN]": "海洋薄雾",
+        "Description": "CurvedVolatile 的染色版：一样的透明玻璃，只是多了一层淡淡的主题色",
+        "Description[zh_CN]": "CurvedVolatile 的染色版：同样的透明玻璃，多一层淡淡主题色薄雾",
+        "Category": "Plasma Theme",
+        "EnabledByDefault": false,
+        "License": "GPL-3.0",
+        "Version": "1.7.0",
+        "Authors": [
+            {
+                "Name": "Linlinxza（CurvedVolatile 原作者）"
+            },
+            {
+                "Name": "lanweike（染色与打包）"
+            }
+        ]
+    }
+}
