@@ -89,10 +89,31 @@ COLOR_BACKGROUNDS = {
 #: 光改色相没用。值 = alpha 提升倍率；颜色同时换成从中深度主题色派生的紫，
 #: 形状和明暗层次仍由原 alpha 分布决定。
 PLATE_FILES = {
+    # 面板中心本身也是低 alpha 的中性高光。只做 hue 染色时叠到亮壁纸上
+    # 仍然会发灰，因此和通知底板一样提高 alpha 并重建成主题色玻璃。
+    "widgets/panel-background.svgz": 2.2,
+    "widgets/panel-background.svg": 2.2,
     "widgets/background.svgz": 2.2,
     "widgets/background.svg": 2.2,
     "widgets/translucentbackground.svgz": 2.2,
     "widgets/translucentbackground.svg": 2.2,
+    # 通知弹窗和部分右下角浮层使用 tooltip，而不是 background。
+    # 原图 alpha 很低，叠在亮壁纸上会退成灰色，因此采用同样的玻璃增透处理。
+    "widgets/tooltip.svgz": 1.8,
+    "widgets/tooltip.svg": 1.8,
+    "dialogs/background.svgz": 1.8,
+    "dialogs/background.svg": 1.8,
+    "dialogs/krunner.svgz": 1.8,
+    "dialogs/krunner.svg": 1.8,
+}
+
+# 9 宫格小组件底板需要补中心图，面板自身已经有完整的 center 位图，
+# 不要在面板处理后再用原始剖面覆盖掉增强后的主题色。
+CENTER_INJECTION_FILES = {
+    "widgets/background.svgz", "widgets/background.svg",
+    "widgets/translucentbackground.svgz", "widgets/translucentbackground.svg",
+    "dialogs/background.svgz", "dialogs/background.svg",
+    "dialogs/krunner.svgz", "dialogs/krunner.svg",
 }
 
 #: 底板中心区的玻璃不透明度（0-255）。底本的 center 是渲染不出内容的矢量，
@@ -327,7 +348,12 @@ def tint_plate_image(img: "Image.Image", tint: tuple[int, int, int],
     lmax = max(lums) or 1.0
 
     th, ts, _ = rgb_to_hsv(tint)
-    base = hsv_to_rgb(th, min(1.0, ts * 0.55), 0.42)   # 中深度紫
+    # 浅色主题本身饱和度很低，直接按原饱和度生成会再次变成灰玻璃。
+    # 给玻璃底保留一个最低色度，让 #E8C7FF 这类淡紫在亮壁纸上仍然可见。
+    base_sat = min(0.72, max(0.35, ts * 0.75))
+    # 中心主体使用浅色玻璃。0.42 会在亮壁纸上形成偏暗的紫框，
+    # 0.62 更接近浅紫罗兰，同时仍保留玻璃的透明层次。
+    base = hsv_to_rgb(th, base_sat, 0.62)
 
     out = img.copy()
     opx = out.load()
@@ -363,6 +389,12 @@ def tint_image(img: "Image.Image", tint: tuple[int, int, int], strength: float) 
     rgb = img.convert("RGB")
     alpha = img.getchannel("A")
 
+    # 淡紫、淡粉这类主题色的原始饱和度很低。直接按亮度方向乘通道时，
+    # 标题栏和开始菜单的半透明位图会被壁纸冲成灰色。先保留色相并设置
+    # 一个最低色度，让所有玻璃层使用同一条可见的主题色方向。
+    tint_h, tint_s, tint_v = rgb_to_hsv(tint)
+    if tint_s < 0.35:
+        tint = hsv_to_rgb(tint_h, 0.35, tint_v)
     tr, tg, tb = tint
     t_lum = 0.2126 * tr + 0.7152 * tg + 0.0722 * tb
     if t_lum <= 0:
@@ -510,7 +542,9 @@ def glass_center_png(profile: "Image.Image", tint: tuple[int, int, int],
                      size: int = 96) -> str:
     """把任务栏的玻璃剖面染成主题色，返回 data URI。"""
     img = profile.resize((size, size), Image.LANCZOS)
-    img = tint_image(img, tint, 1.0)   # 全浓度：材质本身的明暗来自任务栏剖面
+    # 中心材质不能只改 hue。原剖面的 alpha 很低，亮壁纸会把它冲成灰，
+    # 因此沿用底板的增透染色，同时保留任务栏的明暗剖面。
+    img = tint_plate_image(img, tint, 2.0)
     buf = BytesIO()
     img.save(buf, format="PNG", optimize=True)
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
@@ -802,7 +836,7 @@ def make_plasma_theme(tint: tuple[int, int, int], strength: float) -> Path:
             continue
         text = read_any(f)
         new, n = tint_svg_images(text, tint, strength, PLATE_FILES.get(rel))
-        if rel in PLATE_FILES:
+        if rel in CENTER_INJECTION_FILES:
             # 中心区补上与任务栏同源的玻璃：底本的 center 是渲染不出内容的矢量，
             # 中心透 → Plasma 会去模糊壁纸 → 看着就是灰
             plate_rgb = plate_color(tint, "tooltip")
