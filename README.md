@@ -10,6 +10,12 @@
 
 项目内还包含生成器预览图 `dist/preview-OceanMist.png`。
 
+## 黑绿色个人主页
+
+`docs/` 目录包含一个黑绿色科技风 GitHub 个人主页。它会通过 GitHub 公共 API
+动态读取 `lanweike` 的公开仓库，并提取每个仓库 README 的首段作为项目介绍。
+将 `docs/` 发布为 GitHub Pages 后即可使用。
+
 ## 使用方法
 
 需要系统中已经安装 CurvedVolatile Plasma 主题，并安装 Python Pillow。
